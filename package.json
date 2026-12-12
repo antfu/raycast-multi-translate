@@ -29,6 +29,24 @@
   ],
   "preferences": [
     {
+      "name": "translationService",
+      "title": "Translation Service",
+      "description": "Which translation service to use",
+      "type": "dropdown",
+      "default": "google",
+      "required": false,
+      "data": [
+        {
+          "title": "Google Translate",
+          "value": "google"
+        },
+        {
+          "title": "DeepL",
+          "value": "deepl"
+        }
+      ]
+    },
+    {
       "name": "getSystemSelection",
       "type": "checkbox",
       "default": true,
@@ -3153,6 +3171,21 @@
       ],
       "required": false,
       "default": "none"
+    },
+    {
+      "name": "deeplApiKey",
+      "title": "DeepL API Key",
+      "description": "DeepL authentication key, required when the translation service is set to DeepL",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "deeplFreeApi",
+      "title": "Use DeepL Free API",
+      "description": "Send requests to api-free.deepl.com instead of api.deepl.com",
+      "type": "checkbox",
+      "default": true,
+      "required": false
     }
   ],
   "scripts": {
