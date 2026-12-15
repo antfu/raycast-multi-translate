@@ -49,6 +49,25 @@ import fs from 'node:fs/promises'
       label: 'Read system text selection',
       description: 'Automatically get current text selection and translate',
     },
+    {
+      name: 'translator',
+      type: 'dropdown',
+      title: 'Translator',
+      description: 'Translation service. DeepL needs an API key and falls back to Google Translate for languages it does not support',
+      required: false,
+      default: 'google',
+      data: [
+        { title: 'Google Translate', value: 'google' },
+        { title: 'DeepL', value: 'deepl' },
+      ],
+    },
+    {
+      name: 'deeplApiKey',
+      type: 'password',
+      title: 'DeepL API Key',
+      description: 'Your DeepL API key (Free or Pro), used when the translator is DeepL',
+      required: false,
+    },
     ...langs,
   ]
 
