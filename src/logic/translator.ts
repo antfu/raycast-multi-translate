@@ -2,6 +2,7 @@ import googleTranslate from '@iamtraction/google-translate'
 import { LRUCache } from 'lru-cache'
 import type { LanguageCode } from '../data/languages'
 import type { TranslateResult } from '../types'
+import { isDeepLSupported, translateWithDeepL } from './deepl'
 
 export const AUTO_DETECT = 'auto'
 
@@ -22,7 +23,19 @@ export class TranslateError extends Error {
   }
 }
 
-export async function translate(text: string, from: LanguageCode, to: LanguageCode): Promise<TranslateResult> {
+export interface TranslateOptions {
+  /**
+   * Translation service to use.
+   * @default 'google'
+   */
+  translator?: 'google' | 'deepl'
+  /**
+   * DeepL API key, required when `translator` is `deepl`.
+   */
+  deeplApiKey?: string
+}
+
+export async function translate(text: string, from: LanguageCode, to: LanguageCode, options: TranslateOptions = {}): Promise<TranslateResult> {
   if (!text) {
     return {
       original: text,
@@ -32,10 +45,28 @@ export async function translate(text: string, from: LanguageCode, to: LanguageCo
     }
   }
 
-  const key = `${from}:${to}:${text}`
+  const deeplApiKey = options.deeplApiKey?.trim()
+  // Languages that DeepL does not support keep using Google Translate.
+  const useDeepL = options.translator === 'deepl' && isDeepLSupported(from, to)
+  if (useDeepL && !deeplApiKey)
+    throw new TranslateError('add your DeepL API key in the extension preferences', 'Missing DeepL API key')
+
+  const key = `${useDeepL ? 'deepl' : 'google'}:${from}:${to}:${text}`
   const cached = cache.get(key)
   if (cached)
     return cached
+
+  if (useDeepL) {
+    const translated = await translateWithDeepL(text, from, to, deeplApiKey!)
+    const result = {
+      original: text,
+      translated: translated.text,
+      from: translated.from,
+      to,
+    }
+    cache.set(key, result)
+    return result
+  }
 
   try {
     const translated = await googleTranslate(text, {
@@ -68,11 +99,11 @@ export async function translate(text: string, from: LanguageCode, to: LanguageCo
   }
 }
 
-export async function translateAll(text: string, from: LanguageCode = 'auto', languages: LanguageCode[]) {
+export async function translateAll(text: string, from: LanguageCode = 'auto', languages: LanguageCode[], options: TranslateOptions = {}) {
   if (!text)
     return []
 
-  const result = (await Promise.all(languages.map(async to => translate(text, from, to)))).filter(i => i.translated)
+  const result = (await Promise.all(languages.map(async to => translate(text, from, to, options)))).filter(i => i.translated)
 
   const fromLangs = new Set(result?.map(i => i.from))
   const singleSource = fromLangs.size === 1
