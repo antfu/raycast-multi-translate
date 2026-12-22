@@ -10,6 +10,9 @@
 A Raycast extension that translates text to multiple languages at once.
 </p>
 
+> [!WARNING]
+> This project is no longer maintained. Feel free to fork it.
+
 <img width="862" src="https://github.com/antfu/raycast-multi-translate/assets/11247099/593bd567-0383-47ad-9a94-b576c2724350">
 
 ## Motivation
