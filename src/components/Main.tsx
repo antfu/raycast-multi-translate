@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Action, ActionPanel, Icon, List, Toast, showToast } from '@raycast/api'
 import { usePromise } from '@raycast/utils'
 import type { LanguageCode } from '../data/languages'
 import { getLanguageName, languages, languagesByCode } from '../data/languages'
 import { translateAll } from '../logic/translator'
-import { targetLanguages, useDebouncedValue, useSystemSelection } from '../logic/hooks'
+import { preferences, targetLanguages, useDebouncedValue, useSystemSelection } from '../logic/hooks'
 import { unicodeTransform } from '../logic/text'
 import { spellcheck } from '../logic/spellcheck'
 import { webDictionaries } from '../data/web-dictionaries'
@@ -40,10 +40,14 @@ export function Main(): ReactElement {
   const langFrom = userLangFrom ?? inlineLangFrom
 
   const debouncedText = useDebouncedValue(sourceText, 500)
+  const translateOptions = useMemo(() => ({
+    translator: preferences.translator,
+    deeplApiKey: preferences.deeplApiKey,
+  }), [])
 
   const { data: results, isLoading } = usePromise(
     translateAll,
-    [debouncedText, langFrom, langs],
+    [debouncedText, langFrom, langs, translateOptions],
     {
       onError(error) {
         showToast({
