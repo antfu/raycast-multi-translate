@@ -23,3 +23,11 @@ export interface WebDictionary {
   sentence?: boolean
   url: (text: string, result: TranslateResult) => string | void
 }
+
+export type TranslationService = 'google' | 'deepl'
+
+export interface TranslatePreferences {
+  translationService?: TranslationService
+  deeplApiKey?: string
+  deeplFreeApi?: boolean
+}
